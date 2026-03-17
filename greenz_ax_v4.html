@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>greenz.jp × 協働診断</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Noto+Sans+JP:wght@300;400;600&display=swap');
+
+  :root {
+    /* greenz.jp 公式カラーベース */
+    --forest:    #0f2010;   /* 公式 #2a8800 を暗くしたヒーロー背景 */
+    --forest2:   #1a3318;   /* サブ背景 */
+    --green:     #2a8800;   /* 公式ブランドグリーン */
+    --green-l:   #37b100;   /* 公式ホバーグリーン */
+    --gold:      #2a8800;   /* アクセントを公式グリーンに統一 */
+    --gold-l:    #37b100;
+    --paper:     #f6f6f6;   /* 公式背景色 */
+    --paper2:    #ebebeb;
+    --text-d:    #323232;   /* 公式本文テキスト */
+    --text-m:    #585858;   /* 公式サブテキスト */
+    --white:     #ffffff;
+    /* アクセントゴールド（診断カード用） */
+    --accent:    #37b100;
+    --accent-l:  #4dcc12;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Noto Sans JP', 游ゴシック, YuGothic, 'ヒラギノ角ゴ Pro', 'Hiragino Kaku Gothic Pro', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+    background: var(--forest);
+    color: var(--white);
+    overflow: hidden;
+  }
+
+  /* ─────────────────────────────────────
+     SCREEN SYSTEM
+  ───────────────────────────────────── */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.55s ease, transform 0.55s ease;
+    transform: translateY(24px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+  }
+  .screen.exit {
+    opacity: 0;
+    transform: translateY(-24px);
+    pointer-events: none;
+  }
+
+  /* ─────────────────────────────────────
+     SCREEN 0 — HERO
+  ───────────────────────────────────── */
+  #s0 {
+    background: #ffffff;
+    justify-content: flex-end;
+    align-items: stretch;
+    min-height: 100dvh;
+  }
+
+  .hero-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  /* SVG botanical illustration */
+  .hero-svg {
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 480px;
+    height: 560px;
+    opacity: 0.08;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+  }
+  .orb1 {
+    width: 360px; height: 360px;
+    background: radial-gradient(circle, #2a8800 0%, transparent 70%);
+    top: -80px; right: -80px;
+    opacity: 0.12;
+  }
+  .orb2 {
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, #1a5c00 0%, transparent 70%);
+    bottom: 160px; left: -60px;
+    opacity: 0.08;
+  }
+  .orb3 {
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, #37b100 0%, transparent 70%);
+    top: 40%; left: 30%;
+    opacity: 0.08;
+  }
+
+  /* horizontal line decoration */
+  .hero-line {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #2a8800, transparent);
+    opacity: 0.8;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    padding: 0 28px 48px;
+    margin-top: auto;
+  }
+
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .hero-eyebrow-line {
+    flex: 1;
+    height: 1px;
+    background: var(--green);
+    opacity: 0.5;
+    max-width: 40px;
+  }
+  .hero-eyebrow-text {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: #37b100;
+    text-transform: uppercase;
+  }
+
+  .hero-logo {
+    margin-bottom: 20px;
+  }
+  .hero-logo-main {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--forest);
+    line-height: 1.1;
+  }
+  .hero-logo-sub {
+    font-size: 11px;
+    color: #7a7a7a;
+    letter-spacing: 0.12em;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-logo-sub::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 1px;
+    background: #c2c2c2;
+  }
+
+  .hero-h1 {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+    color: #323232;
+  }
+  .hero-h1 em {
+    font-style: normal;
+    color: #37b100;
+  }
+
+  .hero-desc {
+    font-size: 13px;
+    line-height: 1.9;
+    color: #7a7a7a;
+    margin-bottom: 32px;
+    font-weight: 300;
+    max-width: 340px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 0;
+    margin-bottom: 36px;
+    border: 1px solid #e6e6e6;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .stat {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    border-right: 1px solid #e6e6e6;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-n {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #37b100;
+    line-height: 1;
+  }
+  .stat-l {
+    font-size: 9px;
+    color: #7a7a7a;
+    margin-top: 5px;
+    letter-spacing: 0.08em;
+  }
+
+  .hero-start-btn {
+    width: 100%;
+    background: #2a8800;
+    color: #ffffff;
+    border: none;
+    padding: 20px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-start-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+  }
+  .hero-start-btn:hover::before,
+  .hero-start-btn:active::before {
+    transform: translateX(0);
+  }
+  .hero-start-btn:active {
+    transform: scale(0.98);
+  }
+  .btn-arrow {
+    font-size: 18px;
+    transition: transform 0.25s;
+  }
+  .hero-start-btn:hover .btn-arrow {
+    transform: translateX(4px);
+  }
+
+  .hero-note {
+    text-align: center;
+    font-size: 11px;
+    color: #c2c2c2;
+    margin-top: 14px;
+    letter-spacing: 0.08em;
+  }
+
+  /* top decorative area */
+  .hero-top-area {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 28px 20px;
+  }
+
+  .hero-emblem {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 1px solid rgba(47, 151, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .hero-emblem::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(47, 151, 0, 0.15);
+  }
+  .hero-emblem-inner {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* animated leaf */
+  @keyframes leafRotate {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+  @keyframes floatUp {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  .leaf-anim {
+    animation: leafRotate 4s ease-in-out infinite, floatUp 6s ease-in-out infinite;
+  }
+
+  /* ─────────────────────────────────────
+     QUIZ SCREENS (s1–s5)
+  ───────────────────────────────────── */
+  .quiz-screen {
+    background: var(--paper);
+    color: var(--text-d);
+    min-height: 100dvh;
+    justify-content: flex-start;
+  }
+
+  /* top bar */
+  .q-topbar {
+    background: var(--forest);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .q-logo {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    color: var(--white);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .q-step {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+  }
+
+  /* progress bar */
+  .q-progress {
+    height: 3px;
+    background: var(--paper2);
+    flex-shrink: 0;
+  }
+  .q-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    transition: width 0.5s ease;
+  }
+
+  .q-body {
+    flex: 1;
+    padding: 36px 24px 40px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .q-number {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--green);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .q-question {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--forest);
+    margin-bottom: 8px;
+  }
+
+  .q-sub {
+    font-size: 13px;
+    color: var(--text-m);
+    line-height: 1.7;
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+
+  /* choice cards */
+  .q-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .choice-card {
+    background: var(--white);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .choice-card:active,
+  .choice-card.selected {
+    border-color: var(--green);
+    background: #f0f9f2;
+    box-shadow: 0 2px 16px rgba(62,140,80,0.15);
+  }
+
+  .choice-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--paper2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .choice-card.selected .choice-icon {
+    background: rgba(62,140,80,0.12);
+  }
+
+  .choice-text-wrap {
+    flex: 1;
+  }
+  .choice-main {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--forest);
+    line-height: 1.3;
+    margin-bottom: 3px;
+  }
+  .choice-sub {
+    font-size: 12px;
+    color: var(--text-m);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  .choice-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--paper2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 12px;
+    color: transparent;
+  }
+  .choice-card.selected .choice-check {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  /* text input variant */
+  .q-input-wrap {
+    flex: 1;
+  }
+  .q-text-input {
+    width: 100%;
+    padding: 18px 20px;
+    border: 2px solid var(--paper2);
+    border-radius: 14px;
+    font-size: 16px;
+    color: var(--forest);
+    background: var(--white);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+  }
+  .q-text-input:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 2px 16px rgba(62,140,80,0.12);
+  }
+  .q-text-input::placeholder {
+    color: rgba(26,26,26,0.3);
+    font-weight: 300;
+  }
+
+  .q-next-btn {
+    margin-top: 28px;
+    width: 100%;
+    background: var(--forest);
+    color: var(--white);
+    border: none;
+    padding: 18px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Noto Sans JP', sans-serif;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    opacity: 0.4;
+  }
+  .q-next-btn.ready {
+    opacity: 1;
+    background: var(--forest);
+  }
+  .q-next-btn.ready:active {
+    transform: scale(0.98);
+    background: var(--forest2);
+  }
+
+  /* ─────────────────────────────────────
+     LOADING SCREEN
+  ───────────────────────────────────── */
+  #sLoading {
+    background: var(--forest);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+    min-height: 100dvh;
+  }
+
+  .loading-emblem {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 32px;
+    position: relative;
+  }
+  .loading-ring {
+    width: 80px;
+    height: 80px;
+    border: 2px solid rgba(200,168,75,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 1.2s linear infinite;
+    position: absolute;
+    inset: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-leaf {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    animation: floatUp 2s ease-in-out infinite;
+  }
+
+  .loading-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px;
+    color: var(--white);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .loading-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  .loading-steps {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 280px;
+    text-align: left;
+  }
+  .loading-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    transition: color 0.4s;
+  }
+  .loading-step.done {
+    color: rgba(255,255,255,0.8);
+  }
+  .loading-step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    flex-shrink: 0;
+    transition: background 0.4s;
+  }
+  .loading-step.done .loading-step-dot {
+    background: var(--gold);
+  }
+
+  /* ─────────────────────────────────────
+     RESULT SCREEN
+  ───────────────────────────────────── */
+  #sResult {
+    background: var(--paper);
+    color: var(--text-d);
+    min-height: 100dvh;
+    justify-content: flex-start;
+  }
+
+  .result-header {
+    background: var(--forest);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .result-header-bg {
+    position: absolute;
+    inset: 0;
+  }
+  .result-header-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+  }
+  .result-header-orb1 {
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, #2f9700 0%, transparent 70%);
+    top: -60px; right: -40px;
+    opacity: 0.4;
+  }
+  .result-header-orb2 {
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, #c8d600 0%, transparent 70%);
+    bottom: -40px; left: -30px;
+    opacity: 0.3;
+  }
+
+  .result-header-content {
+    position: relative;
+    z-index: 1;
+    padding: 28px 24px 32px;
+  }
+  .result-to {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-to::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  .result-org {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .result-title {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+  }
+
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #2a8800;
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .result-date {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.06em;
+  }
+
+  .result-body {
+    padding: 28px 24px 48px;
+  }
+
+  .result-section {
+    margin-bottom: 28px;
+  }
+
+  .result-section-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--green);
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .result-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(62,140,80,0.2);
+  }
+
+  .result-text {
+    font-size: 14px;
+    line-height: 2;
+    color: #333;
+    font-weight: 300;
+  }
+
+  .menu-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--green);
+    box-shadow: 0 1px 12px rgba(0,0,0,0.05);
+  }
+  .menu-card-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .menu-card-price {
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+  .menu-card-desc {
+    font-size: 13px;
+    color: var(--text-m);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  .effect-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .effect-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #333;
+    font-weight: 300;
+  }
+  .effect-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+
+  .total-card {
+    background: var(--forest);
+    color: var(--white);
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .total-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,168,75,0.15) 0%, transparent 70%);
+  }
+  .total-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .total-amount {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #37b100;
+  }
+  .total-note {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    text-align: right;
+    margin-top: 12px;
+  }
+
+  /* action buttons */
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .action-btn {
+    padding: 18px 24px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    letter-spacing: 0.08em;
+  }
+  .action-btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--forest);
+    color: var(--white);
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--forest);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--text-m);
+    border: 1.5px solid var(--paper2);
+  }
+
+  /* deepen more CTA banner */
+  .deepen-banner {
+    background: linear-gradient(135deg, #e8f5ea, #f0f9f2);
+    border: 1px solid rgba(62,140,80,0.15);
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .deepen-banner:active {
+    transform: scale(0.99);
+    background: #e0f5e3;
+  }
+  .deepen-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+  .deepen-text-wrap {}
+  .deepen-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 3px;
+  }
+  .deepen-sub {
+    font-size: 12px;
+    color: var(--text-m);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .deepen-arrow {
+    font-size: 18px;
+    color: var(--green);
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* greenz footer */
+  .result-footer {
+    background: var(--forest);
+    padding: 24px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .result-footer-logo {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px;
+    color: var(--white);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .result-footer-tagline {
+    font-size: 11px;
+    color: #37b100;
+    letter-spacing: 0.15em;
+    margin-bottom: 12px;
+  }
+  .result-footer-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.05em;
+  }
+
+  /* slack CTA floating */
+  .slack-float {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    z-index: 100;
+    background: #4a154b;
+    color: white;
+    border: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(74,21,75,0.4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+  }
+  .slack-float.show { display: flex; }
+  .slack-float:active { transform: scale(0.9); }
+
+  /* utility */
+  .text-gold { color: var(--gold); }
+  .mt-auto { margin-top: auto; }
+
+  /* safe area for iPhone */
+  @supports (padding-bottom: env(safe-area-inset-bottom)) {
+    .hero-content,
+    .q-body,
+    .result-footer {
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 0 — HERO
+══════════════════════════════════════ -->
+<div class="screen active" id="s0">
+
+  <div class="hero-bg">
+    <div class="hero-orb orb1"></div>
+    <div class="hero-orb orb2"></div>
+    <div class="hero-orb orb3"></div>
+    <div class="hero-line"></div>
+
+    <!-- botanical SVG -->
+    <svg class="hero-svg" viewBox="0 0 480 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- main stem -->
+      <path d="M240 560 C240 460 200 400 180 320 C160 240 200 180 240 80" stroke="#5aad6d" stroke-width="2" stroke-linecap="round"/>
+      <!-- left branch -->
+      <path d="M210 380 C170 350 130 340 80 330" stroke="#5aad6d" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="80" cy="315" rx="40" ry="20" fill="#3e8c50" transform="rotate(-20 80 315)"/>
+      <ellipse cx="130" cy="335" rx="28" ry="14" fill="#4a9c5d" transform="rotate(-10 130 335)"/>
+
+      <!-- right branch upper -->
+      <path d="M220 260 C260 230 300 220 360 200" stroke="#5aad6d" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="360" cy="195" rx="40" ry="18" fill="#3e8c50" transform="rotate(15 360 195)"/>
+      <ellipse cx="310" cy="215" rx="30" ry="14" fill="#5aad6d" transform="rotate(8 310 215)"/>
+
+      <!-- left branch upper -->
+      <path d="M215 200 C175 175 150 160 100 140" stroke="#5aad6d" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="95" cy="132" rx="36" ry="16" fill="#3e8c50" transform="rotate(-25 95 132)"/>
+
+      <!-- top leaves -->
+      <path d="M235 110 C215 80 200 50 240 20" stroke="#5aad6d" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="238" cy="22" rx="22" ry="32" fill="#4a9c5d" transform="rotate(5 238 22)"/>
+      <path d="M245 90 C270 65 295 55 310 30" stroke="#4a9c5d" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse cx="315" cy="27" rx="18" ry="26" fill="#3e8c50" transform="rotate(20 315 27)"/>
+
+      <!-- small circular details -->
+      <circle cx="160" cy="360" r="4" fill="#c8a84b" opacity="0.6"/>
+      <circle cx="290" cy="235" r="3" fill="#c8a84b" opacity="0.5"/>
+      <circle cx="200" cy="160" r="5" fill="#c8a84b" opacity="0.4"/>
+      <circle cx="255" cy="310" r="3" fill="#5aad6d" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <!-- center emblem -->
+  <div class="hero-top-area">
+    <div class="hero-emblem">
+      <div class="hero-emblem-inner">
+        <svg class="leaf-anim" width="50" height="60" viewBox="0 0 50 60" fill="none">
+          <path d="M25 58 C20 50 5 40 5 25 C5 10 15 3 25 2 C35 3 45 10 45 25 C45 40 30 50 25 58Z" fill="#4a9c5d" opacity="0.9"/>
+          <path d="M25 58 C25 50 25 30 25 2" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- bottom content -->
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <div class="hero-eyebrow-text">greenz.jp × 協働診断 2026</div>
+      <div class="hero-eyebrow-line"></div>
+    </div>
+
+    <div class="hero-logo">
+      <div class="hero-logo-main">greenz.jp</div>
+      <div class="hero-logo-sub">NPO法人グリーンズ</div>
+    </div>
+
+    <h1 class="hero-h1">
+      あなたの組織に<br>
+      <em>最適な協働</em>を<br>
+      見つける診断
+    </h1>
+
+    <p class="hero-desc">
+      5つの問いに答えるだけで、greenz.jpが提供できる最適な協働プランをAIが提案。採用強化から地域ブランディングまで、あなたの課題に合わせて設計します。
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-n">7,500</div>
+        <div class="stat-l">累計記事</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">20年</div>
+        <div class="stat-l">メディア実績</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">237万</div>
+        <div class="stat-l">年間PV</div>
+      </div>
+    </div>
+
+    <button class="hero-start-btn" onclick="startQuiz()">
+      診断をはじめる
+      <span class="btn-arrow">→</span>
+    </button>
+    <div class="hero-note">所要時間 約2分 ・ 全5問</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 1 — Q1: 組織種別
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s1">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q1 / 5</div>
+  </div>
+  <div class="q-progress">
+    <div class="q-progress-fill" style="width:20%"></div>
+  </div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 01</div>
+    <h2 class="q-question">どのような<br>組織ですか？</h2>
+    <p class="q-sub">greenz.jpとの協働を検討している組織の種別を選んでください。</p>
+
+    <div class="q-choices">
+      <div class="choice-card" onclick="selectChoice(this, 's1', '企業')">
+        <div class="choice-icon">🏢</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">企業</div>
+          <div class="choice-sub">ブランディング・採用・CSRなど</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's1', '自治体・行政')">
+        <div class="choice-icon">🏛️</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">自治体・行政</div>
+          <div class="choice-sub">移住促進・地域振興・関係人口など</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's1', 'NPO・社会的企業')">
+        <div class="choice-icon">🌱</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">NPO・社会的企業</div>
+          <div class="choice-sub">社会課題解決・共創・連帯など</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's1', '学校・教育機関')">
+        <div class="choice-icon">🎓</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">学校・教育機関</div>
+          <div class="choice-sub">キャリア教育・探究・広報など</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+    </div>
+
+    <button class="q-next-btn" id="next-s1" onclick="nextScreen('s1','s2')">
+      次へ <span>→</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 2 — Q2: 一番の課題
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s2">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q2 / 5</div>
+  </div>
+  <div class="q-progress">
+    <div class="q-progress-fill" style="width:40%"></div>
+  </div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 02</div>
+    <h2 class="q-question">今もっとも<br>解決したい課題は？</h2>
+    <p class="q-sub">greenz.jpとの協働で叶えたいことを教えてください。</p>
+
+    <div class="q-choices">
+      <div class="choice-card" onclick="selectChoice(this, 's2', 'ブランディング・認知向上')">
+        <div class="choice-icon">✨</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">ブランディング・認知向上</div>
+          <div class="choice-sub">「いい会社・いい取り組み」として知られたい</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's2', '採用・人材獲得')">
+        <div class="choice-icon">🙌</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">採用・人材獲得</div>
+          <div class="choice-sub">ソーシャル系・地域系の人材にリーチしたい</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's2', '移住・関係人口')">
+        <div class="choice-icon">🗾</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">移住・関係人口</div>
+          <div class="choice-sub">地域に関わる人を全国から増やしたい</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's2', 'コミュニティ・共創')">
+        <div class="choice-icon">🤝</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">コミュニティ・共創</div>
+          <div class="choice-sub">仲間やパートナーと一緒に何かをつくりたい</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+    </div>
+
+    <button class="q-next-btn" id="next-s2" onclick="nextScreen('s2','s3')">
+      次へ <span>→</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3 — Q3: 予算感
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s3">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q3 / 5</div>
+  </div>
+  <div class="q-progress">
+    <div class="q-progress-fill" style="width:60%"></div>
+  </div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 03</div>
+    <h2 class="q-question">協働にかけられる<br>予算感は？</h2>
+    <p class="q-sub">概算でOKです。最適なプランの絞り込みに使います。</p>
+
+    <div class="q-choices">
+      <div class="choice-card" onclick="selectChoice(this, 's3', '〜50万円')">
+        <div class="choice-icon">🌱</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">〜50万円</div>
+          <div class="choice-sub">まずは1本から始めたい</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's3', '50〜100万円')">
+        <div class="choice-icon">🌿</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">50〜100万円</div>
+          <div class="choice-sub">記事＋αの組み合わせを検討したい</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's3', '100〜300万円')">
+        <div class="choice-icon">🌳</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">100〜300万円</div>
+          <div class="choice-sub">年間を通じた本格的な連携を考えている</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's3', '300万円〜・要相談')">
+        <div class="choice-icon">🏔️</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">300万円〜・要相談</div>
+          <div class="choice-sub">大型の事業共創も視野に入れている</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+    </div>
+
+    <button class="q-next-btn" id="next-s3" onclick="nextScreen('s3','s4')">
+      次へ <span>→</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 4 — Q4: greenz読者との親和性
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s4">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q4 / 5</div>
+  </div>
+  <div class="q-progress">
+    <div class="q-progress-fill" style="width:80%"></div>
+  </div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 04</div>
+    <h2 class="q-question">リーチしたい<br>ターゲット層は？</h2>
+    <p class="q-sub">greenz.jpの読者層に近いのはどのタイプですか？</p>
+
+    <div class="q-choices">
+      <div class="choice-card" onclick="selectChoice(this, 's4', 'ソーシャル感度の高い20〜40代')">
+        <div class="choice-icon">🌎</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">ソーシャル感度の高い20〜40代</div>
+          <div class="choice-sub">社会課題・環境・コミュニティに関心</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's4', '地方移住・ローカルキャリア志向')">
+        <div class="choice-icon">🏡</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">地方移住・ローカルキャリア志向</div>
+          <div class="choice-sub">都市から地方へ、新しい働き方を模索中</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's4', '起業・複業・パラレルキャリア志向')">
+        <div class="choice-icon">🚀</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">起業・複業・パラレルキャリア志向</div>
+          <div class="choice-sub">自分らしい生き方・働き方を探している</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this, 's4', '企業のCSR・ESG担当者')">
+        <div class="choice-icon">📊</div>
+        <div class="choice-text-wrap">
+          <div class="choice-main">企業のCSR・ESG担当者</div>
+          <div class="choice-sub">社会的インパクトを重視する意思決定者</div>
+        </div>
+        <div class="choice-check">✓</div>
+      </div>
+    </div>
+
+    <button class="q-next-btn" id="next-s4" onclick="nextScreen('s4','s5')">
+      次へ <span>→</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 5 — Q5: 組織名
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s5">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q5 / 5</div>
+  </div>
+  <div class="q-progress">
+    <div class="q-progress-fill" style="width:100%"></div>
+  </div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 05 — LAST</div>
+    <h2 class="q-question">組織名を<br>教えてください</h2>
+    <p class="q-sub">提案書に表示されます。後から変更も可能です。</p>
+
+    <div class="q-input-wrap">
+      <input
+        type="text"
+        class="q-text-input"
+        id="orgNameInput"
+        placeholder="例：株式会社〇〇 / 〇〇市役所"
+        oninput="checkOrgName()"
+        autocomplete="organization"
+      >
+    </div>
+
+    <button class="q-next-btn" id="next-s5" onclick="generateResult()">
+      提案書を生成する ✨
+    </button>
+    <div style="margin-top:12px; font-size:11px; color:#aaa; text-align:center; letter-spacing:0.06em;">
+      入力した情報は提案書の生成にのみ使用されます
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     LOADING SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="sLoading">
+  <div class="loading-emblem">
+    <div class="loading-ring"></div>
+    <div class="loading-leaf">🌿</div>
+  </div>
+  <div class="loading-title">提案書を生成中...</div>
+  <div class="loading-sub">
+    5つの回答をもとに<br>
+    最適なプランを設計しています
+  </div>
+  <div class="loading-steps" id="loadingSteps">
+    <div class="loading-step" id="lstep1">
+      <div class="loading-step-dot"></div>
+      <span>組織プロファイルを分析</span>
+    </div>
+    <div class="loading-step" id="lstep2">
+      <div class="loading-step-dot"></div>
+      <span>greenz.jp事業メニューと照合</span>
+    </div>
+    <div class="loading-step" id="lstep3">
+      <div class="loading-step-dot"></div>
+      <span>過去事例から成功パターンを抽出</span>
+    </div>
+    <div class="loading-step" id="lstep4">
+      <div class="loading-step-dot"></div>
+      <span>提案書を構成・整形</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     SCREEN 6 — Q6: 現在の課題の深さ
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s6">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q6 / 10</div>
+  </div>
+  <div class="q-progress"><div class="q-progress-fill" style="width:55%"></div></div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 06</div>
+    <h2 class="q-question">課題はどのくらい<br>続いていますか？</h2>
+    <p class="q-sub">課題の緊急度と深さを教えてください。</p>
+    <div class="q-choices">
+      <div class="choice-card" onclick="selectChoice(this,'s6','急性')">
+        <div class="choice-icon">🔥</div>
+        <div class="choice-text-wrap"><div class="choice-main">今すぐ解決したい</div><div class="choice-sub">3ヶ月以内に成果が必要</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s6','中期')">
+        <div class="choice-icon">📅</div>
+        <div class="choice-text-wrap"><div class="choice-main">半年〜1年で改善したい</div><div class="choice-sub">中長期で取り組む課題</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s6','戦略')">
+        <div class="choice-icon">🎯</div>
+        <div class="choice-text-wrap"><div class="choice-main">中期戦略として位置づけている</div><div class="choice-sub">1〜3年のロードマップの一部</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+    </div>
+    <button class="q-next-btn" id="next6" onclick="nextScreen('s6','s7')">次へ <span>→</span></button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 7 — Q7: ターゲット層
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s7">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q7 / 10</div>
+  </div>
+  <div class="q-progress"><div class="q-progress-fill" style="width:64%"></div></div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 07</div>
+    <h2 class="q-question">届けたい人は<br>どんな層ですか？</h2>
+    <p class="q-sub">メッセージを届けたいターゲット像を教えてください。</p>
+    <div class="q-choices">
+      <div class="choice-card" onclick="selectChoice(this,'s7','20-30代志向')">
+        <div class="choice-icon">🌱</div>
+        <div class="choice-text-wrap"><div class="choice-main">社会・環境への関心が高い20〜30代</div><div class="choice-sub">ソーシャルグッド志向の若手層</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s7','地域移住')">
+        <div class="choice-icon">🏡</div>
+        <div class="choice-text-wrap"><div class="choice-main">地方移住・UIJターン希望者</div><div class="choice-sub">地域で働き・暮らしたい人</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s7','経営管理職')">
+        <div class="choice-icon">💼</div>
+        <div class="choice-text-wrap"><div class="choice-main">経営者・管理職・意思決定者</div><div class="choice-sub">CSR・ブランド担当者など</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s7','幅広く')">
+        <div class="choice-icon">🌐</div>
+        <div class="choice-text-wrap"><div class="choice-main">幅広く認知を広げたい</div><div class="choice-sub">特定層に絞らずリーチ拡大</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+    </div>
+    <button class="q-next-btn" id="next7" onclick="nextScreen('s7','s8')">次へ <span>→</span></button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 8 — Q8: 過去の施策
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s8">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q8 / 10</div>
+  </div>
+  <div class="q-progress"><div class="q-progress-fill" style="width:73%"></div></div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 08</div>
+    <h2 class="q-question">これまでに試した<br>施策はありますか？</h2>
+    <p class="q-sub">過去の取り組みを教えてください（複数ある場合は最も近いものを）。</p>
+    <div class="q-choices">
+      <div class="choice-card" onclick="selectChoice(this,'s8','SNS広告')">
+        <div class="choice-icon">📱</div>
+        <div class="choice-text-wrap"><div class="choice-main">SNS広告・デジタルマーケティング</div><div class="choice-sub">Instagram・X広告など</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s8','イベント')">
+        <div class="choice-icon">🎪</div>
+        <div class="choice-text-wrap"><div class="choice-main">イベント・セミナー開催</div><div class="choice-sub">説明会・体験イベントなど</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s8','メディア掲載')">
+        <div class="choice-icon">📰</div>
+        <div class="choice-text-wrap"><div class="choice-main">メディア掲載・PR</div><div class="choice-sub">プレスリリース・記事広告など</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s8','未実施')">
+        <div class="choice-icon">✨</div>
+        <div class="choice-text-wrap"><div class="choice-main">まだ本格的な施策はない</div><div class="choice-sub">これが最初の取り組みになる</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+    </div>
+    <button class="q-next-btn" id="next8" onclick="nextScreen('s8','s9')">次へ <span>→</span></button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 9 — Q9: 重視するKPI
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s9">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q9 / 10</div>
+  </div>
+  <div class="q-progress"><div class="q-progress-fill" style="width:82%"></div></div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 09</div>
+    <h2 class="q-question">最も重視する<br>成果指標は？</h2>
+    <p class="q-sub">この協働でどの数値・成果を最も重視しますか？</p>
+    <div class="q-choices">
+      <div class="choice-card" onclick="selectChoice(this,'s9','応募数')">
+        <div class="choice-icon">📨</div>
+        <div class="choice-text-wrap"><div class="choice-main">応募数・問い合わせ数</div><div class="choice-sub">採用・リード獲得が目標</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s9','認知拡大')">
+        <div class="choice-icon">👁️</div>
+        <div class="choice-text-wrap"><div class="choice-main">認知度・リーチ数</div><div class="choice-sub">PV・UU・インプレッション</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s9','ブランド')">
+        <div class="choice-icon">⭐</div>
+        <div class="choice-text-wrap"><div class="choice-main">ブランド好感度・イメージ向上</div><div class="choice-sub">定性的な評価・社会的信頼</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s9','地域関係')">
+        <div class="choice-icon">🤝</div>
+        <div class="choice-text-wrap"><div class="choice-main">地域との関係構築</div><div class="choice-sub">移住促進・関係人口創出</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+    </div>
+    <button class="q-next-btn" id="next9" onclick="nextScreen('s9','s10')">次へ <span>→</span></button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 10 — Q10: 担当者の状況
+══════════════════════════════════════ -->
+<div class="screen quiz-screen" id="s10">
+  <div class="q-topbar">
+    <div class="q-logo">greenz.jp</div>
+    <div class="q-step">Q10 / 10</div>
+  </div>
+  <div class="q-progress"><div class="q-progress-fill" style="width:91%"></div></div>
+  <div class="q-body">
+    <div class="q-number">QUESTION 10</div>
+    <h2 class="q-question">担当者の<br>状況を教えてください</h2>
+    <p class="q-sub">社内の推進体制を把握することで、より現実的な提案が可能になります。</p>
+    <div class="q-choices">
+      <div class="choice-card" onclick="selectChoice(this,'s10','専任担当')">
+        <div class="choice-icon">🙋</div>
+        <div class="choice-text-wrap"><div class="choice-main">専任担当者がいる</div><div class="choice-sub">この施策に集中できる人がいる</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s10','兼務')">
+        <div class="choice-icon">⚡</div>
+        <div class="choice-text-wrap"><div class="choice-main">兼務で対応予定</div><div class="choice-sub">他業務と並行して進める</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+      <div class="choice-card" onclick="selectChoice(this,'s10','外注')">
+        <div class="choice-icon">🏢</div>
+        <div class="choice-text-wrap"><div class="choice-main">外部パートナーに任せたい</div><div class="choice-sub">運用も含めてお任せしたい</div></div>
+        <div class="choice-check">✓</div>
+      </div>
+    </div>
+    <button class="q-next-btn" id="next10" onclick="generateResult()">提案書を生成する <span>✨</span></button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     RESULT SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="sResult">
+  <div class="result-header">
+    <div class="result-header-bg">
+      <div class="result-header-orb result-header-orb1"></div>
+      <div class="result-header-orb result-header-orb2"></div>
+    </div>
+    <div class="result-header-content">
+      <div class="result-to">PROPOSAL <span id="rDate"></span></div>
+      <div class="result-org" id="rOrg"></div>
+      <div class="result-title">greenz.jp 協働プランご提案</div>
+      <div class="result-badge">🤖 AI生成 ｜ NPO法人グリーンズ</div>
+      <br>
+      <div class="result-date" id="rSubtitle"></div>
+    </div>
+  </div>
+
+  <div class="result-body">
+
+    <div class="result-section">
+      <div class="result-section-label">WHY GREENZ</div>
+      <p class="result-text" id="rWhy"></p>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-label">PROPOSED MENU</div>
+      <div id="rMenus"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-label">EXPECTED IMPACT</div>
+      <div class="effect-list" id="rEffects"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-label">INVESTMENT</div>
+      <div class="total-card">
+        <div>
+          <div class="total-label">お見積り合計（税別）</div>
+          <div class="total-amount" id="rTotal"></div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:rgba(255,255,255,0.35);">greenz.jp 提供</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.25);margin-top:4px;">NPO法人グリーンズ</div>
+        </div>
+      </div>
+      <div class="total-note">※金額は概算です。詳細はお打ち合わせにてご確認ください。</div>
+    </div>
+
+    <!-- deep analysis section (追加5問の結果) -->
+    <div class="result-section" id="deepSection" style="display:none">
+      <div class="result-section-label">DEEP ANALYSIS</div>
+      <div id="rDeepContent"></div>
+    </div>
+
+    <!-- deepen banner -->
+    <div class="deepen-banner" onclick="deepenDiagnosis()" id="deepenBannerEl">
+      <div class="deepen-icon">🔍</div>
+      <div class="deepen-text-wrap">
+        <div class="deepen-title">さらに精度を上げる（追加5問）</div>
+        <div class="deepen-sub">詳細な課題を聞くことで、よりパーソナライズされた提案に進化します</div>
+      </div>
+      <div class="deepen-arrow">→</div>
+    </div>
+
+    <div class="result-actions">
+      <button class="action-btn btn-gold" onclick="downloadResult()">📄 PDFで保存する</button>
+      <button class="action-btn btn-primary" onclick="sendSlack()">💬 Slackに送る</button>
+      <button class="action-btn btn-outline" onclick="restartQuiz()">↩ 最初からやり直す</button>
+    </div>
+
+  </div>
+
+  <div class="result-footer">
+    <div class="result-footer-logo">greenz.jp</div>
+    <div class="result-footer-tagline">生きる、を耕す。</div>
+    <div class="result-footer-sub">NPO法人グリーンズ ｜ 2006年創刊 ｜ 社会をよくするメディア</div>
+  </div>
+</div>
+
+<!-- Slack float button -->
+<button class="slack-float" id="slackFloat" onclick="sendSlack()">💬</button>
+
+<script>
+// ───────────────────────────────────────
+// STATE
+// ───────────────────────────────────────
+const answers = { s1: null, s2: null, s3: null, s4: null, s5: null };
+let currentScreen = 's0';
+
+// ───────────────────────────────────────
+// NAVIGATION
+// ───────────────────────────────────────
+function showScreen(next) {
+  const cur = document.querySelector('.screen.active');
+  if (cur) {
+    cur.classList.add('exit');
+    cur.classList.remove('active');
+    setTimeout(() => cur.classList.remove('exit'), 600);
+  }
+  const nextEl = document.getElementById(next);
+  nextEl.classList.add('active');
+  nextEl.scrollTop = 0;
+  currentScreen = next;
+}
+
+function startQuiz() {
+  showScreen('s1');
+}
+
+function nextScreen(from, to) {
+  if (!answers[from] && from !== 's5') return;
+  showScreen(to);
+}
+
+// ───────────────────────────────────────
+// CHOICE SELECTION
+// ───────────────────────────────────────
+function selectChoice(el, screen, value) {
+  const parent = el.closest('.q-choices');
+  parent.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[screen] = value;
+  const btn = document.getElementById('next-' + screen);
+  btn.classList.add('ready');
+}
+
+function checkOrgName() {
+  const val = document.getElementById('orgNameInput').value.trim();
+  answers['s5'] = val || null;
+  const btn = document.getElementById('next-s5');
+  if (val.length >= 1) {
+    btn.classList.add('ready');
+  } else {
+    btn.classList.remove('ready');
+  }
+}
+
+// ───────────────────────────────────────
+// GENERATE RESULT
+// ───────────────────────────────────────
+function generateResult() {
+  const orgName = document.getElementById('orgNameInput').value.trim();
+  // 追加5問フロー（s6以降）から呼ばれた場合は orgName チェックをスキップ
+  const isDeepFlow = answers['s6'] !== null && answers['s6'] !== undefined;
+  if (!isDeepFlow && !orgName) {
+    document.getElementById('orgNameInput').focus();
+    document.getElementById('orgNameInput').style.borderColor = '#e74c3c';
+    setTimeout(() => {
+      document.getElementById('orgNameInput').style.borderColor = '';
+    }, 1500);
+    return;
+  }
+  if (orgName) answers['s5'] = orgName;
+
+  showScreen('sLoading');
+  animateLoading();
+
+  setTimeout(() => buildResult(), 3200);
+}
+
+function animateLoading() {
+  const steps = ['lstep1','lstep2','lstep3','lstep4'];
+  steps.forEach((id, i) => {
+    setTimeout(() => {
+      document.getElementById(id).classList.add('done');
+    }, 400 + i * 650);
+  });
+}
+
+// ───────────────────────────────────────
+// PROPOSAL DATA
+// ───────────────────────────────────────
+const proposalDB = {
+  why_base: {
+    "企業": "greenz.jpは2006年の創刊以来20年にわたり、「ソーシャル・環境・ローカル」に感度の高い読者層を育ててきた、日本唯一の老舗ソーシャルグッドメディアです。累計7,500本の記事と年間237万PVという実績が示すとおり、価値観を共有する読者コミュニティとの深い信頼関係は、一般的な広告媒体にはない独自の強みです。",
+    "自治体・行政": "greenz.jpはローカル・移住・地域起業に強い関心を持つ読者を全国に持つ、日本屈指の地域系メディアです。いすみ市との連携プロジェクトでは3年間で11名の移住・18事業の創出という具体的な成果を残しており、関係人口の創出と地域活性化において確かな実績があります。",
+    "NPO・社会的企業": "greenz.jpは社会課題解決・コミュニティ・共創に深い共感を持つ読者が集まるメディアです。20年のメディア活動を通じて培ったソーシャルセクターのネットワークと信頼性は、貴団体の活動に新たな共鳴者をもたらします。",
+    "学校・教育機関": "greenz.jpはキャリア・生き方・社会参加に関心の高い10〜40代の読者に支持されるメディアです。WORK for GOODやグリーンズの学校などの教育系事業との連携を通じて、探究教育や進路指導に新しい視点を提供できます。",
+  },
+  why_challenge: {
+    "ブランディング・認知向上": "記事広告は単なる宣伝ではなく「ストーリー」として御社の取り組みを発信します。共感を軸にした拡散効果と、「greenz.jpで紹介された」というブランド的信頼性が組み合わさり、ターゲット層への深い認知形成を実現します。",
+    "採用・人材獲得": "WORK for GOODを中心とした採用支援プランにより、「共感採用」が可能になります。ソーシャル系・地域系人材へのピンポイントリーチと、入社後の定着率向上につながる深いコミュニケーションが特徴です。",
+    "移住・関係人口": "全国に移住・地域キャリア志望の読者を持つgreenz.jpは、地域のメッセージを最も届けやすいメディアです。記事発信からイベントまで組み合わせることで、関係人口から移住まで段階的なファネルを構築できます。",
+    "コミュニティ・共創": "greenz.jpのGreenz Peopleコミュニティや各種プロジェクトへの接点を通じて、志を共にする個人・団体・企業と出会う場を設計できます。共創プロジェクトは単なる広告を超えた継続的な関係構築を可能にします。",
+  },
+  menus: {
+    "〜50万円": [
+      { name: "記事広告（単発）", price: "400,000円", desc: "取材・執筆・公開をgreenz.jpが担当する5,000字の本格記事広告。SNS二次拡散まで含めた実質リーチは最大数万人規模。" }
+    ],
+    "50〜100万円": [
+      { name: "採用支援パック（記事＋イベント）", price: "500,000〜600,000円", desc: "求人記事制作＋オンライン説明会のセット。ソーシャル系人材との具体的な接点を一気に創出。" },
+      { name: "記事広告（単発）", price: "400,000円", desc: "ブランディング訴求の土台となる本格取材記事。採用と並行展開で相乗効果。" }
+    ],
+    "100〜300万円": [
+      { name: "連載記事（年間）", price: "4,000,000円〜/年", desc: "年間10本以上の連載＋特集ページ開設。継続的な露出でブランド定着を実現。（ミニマム構成から応相談）" },
+      { name: "イベント・カンファレンス", price: "500,000〜1,500,000円", desc: "greenz.jpブランドを活用した共同イベント。リアルな接点でコミュニティとの関係を深化。" }
+    ],
+    "300万円〜・要相談": [
+      { name: "事業共創プロジェクト", price: "個別お見積り", desc: "連載・ワークショップ・イベント・調査・採用支援をパッケージ化した年間契約。社会的インパクトを最大化するフルサポート。" },
+      { name: "連載＋大型カンファレンス", price: "5,000,000円〜", desc: "年間連載に加え、大型カンファレンスを共同開催。御社のブランドとgreenz.jpが一体となった社会発信を実現。" }
+    ]
+  },
+  effects: {
+    "ブランディング・認知向上": ["「いい会社」という文脈での認知がソーシャル感度層に定着", "記事のアーカイブ効果により長期的な検索流入を確保", "SNS二次拡散による想定外のリーチが発生"],
+    "採用・人材獲得": ["共感採用による入社後の定着率向上", "greenz.jp読者500名以上のキャリアコミュニティへのアクセス", "採用候補者・リファラルの自然な増加"],
+    "移住・関係人口": ["移住・関係人口希望者への全国規模のリーチ", "「greenz.jpで紹介された地域」としての信頼性向上", "オンラインイベントで移住前の具体的な接点を創出"],
+    "コミュニティ・共創": ["greenz.jpコミュニティとの共創プロジェクト実現", "志を共にするパートナー・参加者の獲得", "継続的な関係構築による長期的な社会インパクト"]
+  },
+  totals: {
+    "〜50万円": "400,000円〜",
+    "50〜100万円": "900,000〜1,000,000円",
+    "100〜300万円": "1,500,000〜3,000,000円",
+    "300万円〜・要相談": "5,000,000円〜（要相談）"
+  }
+};
+
+function buildResult() {
+  const org    = answers.s5 || '（組織名未入力）';
+  const type   = answers.s1 || '企業';
+  const issue  = answers.s2 || 'ブランディング・認知向上';
+  const budget = answers.s3 || '未定';
+
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+
+  document.getElementById('rDate').textContent = dateStr;
+  document.getElementById('rOrg').textContent  = org + ' 様';
+  document.getElementById('rSubtitle').textContent = `種別：${type} ｜ 課題：${issue} ｜ 予算：${budget}`;
+
+  // WHY
+  const why1 = proposalDB.why_base[type] || proposalDB.why_base["企業"];
+  const why2 = proposalDB.why_challenge[issue] || '';
+  document.getElementById('rWhy').textContent = why1 + '\n\n' + why2;
+
+  // MENUS
+  const budgetKey = Object.keys(proposalDB.menus).find(k => budget.startsWith(k.slice(0,3))) || '〜50万円';
+  const menus = proposalDB.menus[budgetKey] || proposalDB.menus['〜50万円'];
+  const menuEl = document.getElementById('rMenus');
+  menuEl.innerHTML = menus.map(m => `
+    <div class="menu-card">
+      <div class="menu-card-name">📌 ${m.name}</div>
+      <div class="menu-card-price">${m.price}（税別）</div>
+      <div class="menu-card-desc">${m.desc}</div>
+    </div>
+  `).join('');
+
+  // EFFECTS
+  const effects = proposalDB.effects[issue] || proposalDB.effects["ブランディング・認知向上"];
+  document.getElementById('rEffects').innerHTML = effects.map(e =>
+    `<div class="effect-item"><div class="effect-dot"></div><span>${e}</span></div>`
+  ).join('');
+
+  // TOTAL
+  document.getElementById('rTotal').textContent = proposalDB.totals[budget] || proposalDB.totals['〜50万円'];
+
+  // ─── DEEP ANALYSIS (追加5問の回答がある場合のみ表示) ───────────────────
+  const depth  = answers.s6;  // 課題の深さ
+  const target = answers.s7;  // ターゲット層
+  const past   = answers.s8;  // 過去の施策
+  const kpi    = answers.s9;  // 重視するKPI
+  const staff  = answers.s10; // 担当者の状況
+
+  if (depth && target && past && kpi && staff) {
+    // 追加5問の分析ロジック
+    const deepInsights = buildDeepInsights(type, issue, budget, depth, target, past, kpi, staff);
+    document.getElementById('rDeepContent').innerHTML = deepInsights;
+    document.getElementById('deepSection').style.display = 'block';
+    // deepenバナーを非表示（もう回答済みなので）
+    const bannerEl = document.getElementById('deepenBannerEl');
+    if (bannerEl) bannerEl.style.display = 'none';
+  } else {
+    document.getElementById('deepSection').style.display = 'none';
+    const bannerEl = document.getElementById('deepenBannerEl');
+    if (bannerEl) bannerEl.style.display = 'flex';
+  }
+
+  showScreen('sResult');
+  document.getElementById('slackFloat').classList.add('show');
+}
+
+// ─── 追加5問をもとにパーソナライズ提案文を生成 ─────────────────────────────
+function buildDeepInsights(type, issue, budget, depth, target, past, kpi, staff) {
+
+  // 課題の深さ別コメント
+  const depthComment = {
+    '急性':  '課題は「今期中に解決が必要な緊急フェーズ」と判断されます。スピード重視で、記事広告＋SNS拡散のセットなど短期リーチ施策を優先するプランをご提案します。',
+    '中期':  '課題は「半年〜1年スパンで取り組む中期フェーズ」です。連載記事やイベントを組み合わせた継続施策で、読者との接点を積み上げるアプローチが最適です。',
+    '戦略':  '課題は「ブランドの根幹に関わる中長期的な戦略フェーズ」です。事業共創・年間契約型のパートナーシップで、greenz.jpと一緒に社会的なブランド資産を構築するプランをお勧めします。'
+  }[depth] || '';
+
+  // ターゲット層別コメント
+  const targetComment = {
+    '20-30代志向': 'ターゲットは「20〜30代のソーシャル感度高め層」。greenz.jpの読者コアと完全一致しており、共感型コンテンツで高いエンゲージメントが期待できます。',
+    '地域移住':    'ターゲットは「移住・地方キャリア志向者」。greenz.jpは移住・関係人口系コンテンツの国内トップメディアであり、直接的なリーチが可能です。',
+    '経営管理職':  'ターゲットは「経営・管理職層」。greenz.jpのPeople層（会員・コミュニティ）には起業家・社会的事業家が多く、BtoB系の接点創出にも強みがあります。',
+    '幅広く':      'ターゲットは「幅広い層」。認知拡大フェーズには連載記事で継続的な接点を積み上げつつ、読者コミュニティへのイベント連携でコアファンへの転換を設計します。'
+  }[target] || '';
+
+  // 過去施策別コメント
+  const pastComment = {
+    'SNS広告':    '過去にSNS広告を実施されているため、「広告疲れ」のない共感型コンテンツは差別化になります。greenz.jpの読者はSNS広告を回避するリテラシー層なので、記事広告との相性は高いです。',
+    'イベント':    'イベント実績があることで、参加者の質（共感度・温度感）の重要性をすでにご存知かと思います。greenz.jpのイベント集客は「目的意識の高い参加者」が特徴で、クオリティの高いマッチングを生みます。',
+    'メディア掲載': '過去にメディア掲載の経験があるため、コンテンツ施策の価値はご理解いただいているはずです。greenz.jpの記事広告は他のメディアと異なり「編集記事と同等の読了率・共有率」が特徴です。',
+    '未実施':      'これまでメディア施策が未実施の場合、初回の記事広告で「どんなコンテンツが響くか」を検証するテスト施策から始めることをお勧めします。greenz.jpでは担当編集者が企画段階から伴走します。'
+  }[past] || '';
+
+  // KPI別コメント
+  const kpiComment = {
+    '応募数':    'KPIが「応募数・リード獲得」であれば、記事広告にCTAリンク（問い合わせフォーム・採用ページへの誘導）を組み込む設計が効果的です。WORK for GOODの採用枠との連動も可能です。',
+    '認知拡大':  'KPIが「認知拡大・PV増加」であれば、記事のSNS二次拡散を最大化する設計（インフルエンサーのシェア促進・greenz公式SNSでの再発信）でリーチを最大化します。',
+    'ブランド':  'KPIが「ブランド価値向上」であれば、「greenz.jpで紹介された」という文脈価値自体がブランドアセットになります。記事のアーカイブ永続保存と検索流入の長期継続が強みです。',
+    '地域関係':  'KPIが「関係人口・地域連携」であれば、移住系・ローカル系の読者に特化したコンテンツ設計が最も効果的です。greenz.jpの地域系プロジェクト（キノマチ会議等）との連携も検討できます。'
+  }[kpi] || '';
+
+  // 担当者状況別コメント
+  const staffComment = {
+    '専任担当': '専任担当がいる場合、greenz.jpとの定例ミーティング・進捗共有がスムーズに進みます。記事の企画・取材・公開・効果測定まで密な連携が可能です。',
+    '兼務':     '担当が兼務の場合、greenz.jpは企画立案から取材・執筆まで一括でサポートします。貴社側の工数を最小化しながら高品質なコンテンツを生み出す「お任せ型」プランが向いています。',
+    '外注':     '外部パートナーへの委託体制の場合、greenz.jpと外注先を連携させた三者体制でのプロジェクト進行も対応可能です。事前に役割分担を設計した上でキックオフミーティングを設定します。'
+  }[staff] || '';
+
+  // 総合スコア算出（5問の組み合わせで精度ランク表示）
+  const scoreMap = {
+    '急性': 3, '中期': 2, '戦略': 1,
+    '20-30代志向': 3, '地域移住': 3, '経営管理職': 2, '幅広く': 1,
+    'SNS広告': 2, 'イベント': 2, 'メディア掲載': 3, '未実施': 1,
+    '応募数': 2, '認知拡大': 3, 'ブランド': 3, '地域関係': 3,
+    '専任担当': 3, '兼務': 2, '外注': 2
+  };
+  const total = (scoreMap[depth]||2) + (scoreMap[target]||2) + (scoreMap[past]||2) + (scoreMap[kpi]||2) + (scoreMap[staff]||2);
+  const matchPct = Math.min(99, Math.round(70 + (total / 15) * 29));
+
+  return `
+    <div style="background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border-radius:12px;padding:16px 18px;margin-bottom:14px;">
+      <div style="font-size:12px;font-weight:700;color:#2f9700;letter-spacing:1px;margin-bottom:6px;">🎯 マッチング精度</div>
+      <div style="font-size:28px;font-weight:800;color:#2a8800;">${matchPct}<span style="font-size:14px;">%</span></div>
+      <div style="font-size:11px;color:#555;margin-top:4px;">Q1〜Q10の全回答に基づく総合マッチングスコア</div>
+    </div>
+    ${[
+      ['⚡ 課題フェーズ', depth, depthComment],
+      ['👥 ターゲット', target, targetComment],
+      ['📊 過去施策', past, pastComment],
+      ['🎯 重視KPI', kpi, kpiComment],
+      ['🏢 担当体制', staff, staffComment],
+    ].map(([label, val, comment]) => `
+      <div style="border-left:3px solid #2f9700;padding:10px 14px;margin-bottom:10px;background:#fafffe;border-radius:0 8px 8px 0;">
+        <div style="font-size:11px;color:#2f9700;font-weight:700;margin-bottom:4px;">${label}：${val}</div>
+        <div style="font-size:12px;color:#444;line-height:1.6;">${comment}</div>
+      </div>
+    `).join('')}
+    <div style="background:#fff8e1;border-radius:8px;padding:12px 14px;margin-top:8px;border:1px solid #ffe082;">
+      <div style="font-size:11px;font-weight:700;color:#f9a825;margin-bottom:4px;">💡 greenz.jp からの推薦メッセージ</div>
+      <div style="font-size:12px;color:#555;line-height:1.7;">
+        10問の診断結果から、<strong>「${issue}」×「${target}」×「${kpi}」</strong>の組み合わせが
+        貴組織（${type}）に最も効果的なアプローチと分析されました。<br>
+        まずはgreenz.jp担当者とのオンライン相談（30分・無料）でご確認ください。
+      </div>
+    </div>
+  `;
+}
+
+// ───────────────────────────────────────
+// ACTIONS
+// ───────────────────────────────────────
+function downloadResult() {
+  alert('📄 PDF保存\n\nこの機能はAPI連携後に有効化されます。\n現在はスクリーンショットでの保存をご利用ください。\n\n（本番環境ではPDF自動生成→Drive保存→共有リンク発行まで自動化されます）');
+}
+
+function sendSlack() {
+  alert('💬 Slack送信\n\nこの機能はSlack API連携後に有効化されます。\nSlackと接続すれば、提案書がそのまま指定チャンネルに送信されます。\n\n（本番環境では「/greenz 提案書」コマンド1つで全ステップが完結します）');
+}
+
+function deepenDiagnosis() {
+  // 追加5問スタート
+  nextScreen('sResult', 's6');
+}
+
+function restartQuiz() {
+  // reset s1-s10
+  ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'].forEach(s => {
+    answers[s] = null;
+    const btn = document.getElementById('next-' + s) || document.getElementById('next' + s.replace('s',''));
+    if (btn) btn.classList.remove('ready');
+    const choices = document.querySelectorAll(`#${s} .choice-card`);
+    choices.forEach(c => c.classList.remove('selected'));
+  });
+  document.getElementById('orgNameInput').value = '';
+  document.getElementById('slackFloat').classList.remove('show');
+  document.querySelectorAll('.loading-step').forEach(s => s.classList.remove('done'));
+  // deepセクションリセット
+  const deepSec = document.getElementById('deepSection');
+  if (deepSec) deepSec.style.display = 'none';
+  const bannerEl = document.getElementById('deepenBannerEl');
+  if (bannerEl) bannerEl.style.display = 'flex';
+  showScreen('s0');
+}
+</script>
+</body>
+</html>
